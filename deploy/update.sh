@@ -7,5 +7,6 @@ git pull --ff-only
 npm install --omit=dev --prefix server
 npm install --prefix client
 npm run build --prefix client
+chmod -R o+rX client/dist
 pm2 reload giftora-api --update-env
 echo "Updated."

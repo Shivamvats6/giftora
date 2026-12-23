@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Heart, Home, LayoutGrid, LogOut, MessageCircle, Package, Search, ShoppingBag, Compass, User, X, Instagram, Facebook, Twitter, Linkedin, Youtube, Mail, Phone, MapPin, ChevronDown, ShieldCheck, LayoutDashboard } from 'lucide-react';
+import { Heart, Home, LayoutGrid, LogOut, MessageCircle, Package, Search, ShoppingBag, Compass, User, X, Instagram, Facebook, Twitter, Linkedin, Youtube, Mail, Phone, MapPin, ChevronDown, ShieldCheck, LayoutDashboard, Menu, ChevronRight, Gift, CreditCard, Plane, Users, Briefcase } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import Brand from './Brand';
 import { Dropdown, MenuItem, MenuSep } from './ui';
 
 const NAV = [['Gift Cards', '/gift-cards'], ['Prepaid Cards', '/prepaid-cards'], ['Travel & Experiences', '/travel'], ['Employee Benefits', '/benefits'], ['Corporate Gifting', '/corporate']];
+const NAV_ICON = [Gift, CreditCard, Plane, Users, Briefcase];
 const BOTTOM = [['Home', '/', Home, true], ['Explore', '/shop', Compass], ['Categories', '/categories', LayoutGrid], ['My Orders', '/orders', Package], ['Account', '/account', User]];
 
 function SearchBar({ autoFocus, onDone, className = '' }) {
@@ -18,8 +19,10 @@ function SearchBar({ autoFocus, onDone, className = '' }) {
 export default function StoreLayout() {
   const { settings: s, cartCount, wishIds, user, logout, isStaff } = useApp();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const loc = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0 }); setSearchOpen(false); }, [loc.pathname]);
+  useEffect(() => { window.scrollTo({ top: 0 }); setSearchOpen(false); setMenuOpen(false); }, [loc.pathname]);
+  useEffect(() => { document.body.style.overflow = menuOpen ? 'hidden' : ''; const k = e => e.key === 'Escape' && setMenuOpen(false); window.addEventListener('keydown', k); return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', k); }; }, [menuOpen]);
   const social = [['instagram', Instagram], ['facebook', Facebook], ['twitter', Twitter], ['linkedin', Linkedin], ['youtube', Youtube]].filter(([k]) => s.social?.[k]);
   const hideChrome = loc.pathname.startsWith('/checkout');
 
@@ -33,6 +36,8 @@ export default function StoreLayout() {
         <div className="header-actions">
           <Link to="/wishlist" className="icon-btn" aria-label="Wishlist"><Heart size={21} />{wishIds.length > 0 && <i className="count">{wishIds.length}</i>}</Link>
           <Link to="/cart" className="icon-btn" aria-label={`Cart, ${cartCount} items`}><ShoppingBag size={21} />{cartCount > 0 && <i className="count warm">{cartCount}</i>}</Link>
+          <Link to={user ? '/account' : '/login'} className="mh-avatar only-mobile" aria-label={user ? 'My account' : 'Sign in'}>{user ? user.name[0] : <User size={18} />}</Link>
+          <button type="button" className="icon-btn only-mobile mh-burger" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu size={24} /></button>
           <div className="only-desktop">
             {user ? <Dropdown trigger={o => <button className="user-pill" aria-expanded={o}><span className="avatar" style={{ width: 30, height: 30, borderRadius: 10, fontSize: 12 }}>{user.name[0]}</span><span>{user.name.split(' ')[0]}</span><ChevronDown size={15} /></button>}>
               <MenuItem as={Link} to="/account" icon={User}>My account</MenuItem><MenuItem as={Link} to="/orders" icon={Package}>My orders</MenuItem><MenuItem as={Link} to="/wishlist" icon={Heart}>Wishlist</MenuItem>
@@ -44,6 +49,25 @@ export default function StoreLayout() {
       </div>
       {!hideChrome && <div className="mobile-search container only-mobile"><SearchBar onDone={() => {}} /></div>}
     </header>
+
+    <div className={`mm ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
+      <div className="mm-scrim" onClick={() => setMenuOpen(false)} />
+      <aside className="mm-panel" role="dialog" aria-label="Menu">
+        <div className="mm-head"><Brand /><button type="button" className="icon-btn" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={22} /></button></div>
+        {user ? <Link to="/account" className="mm-user"><span className="mm-av">{user.name[0]}</span><span><b>{user.name}</b><small>{user.email}</small></span><ChevronRight size={18} /></Link>
+          : <div className="mm-auth"><Link to="/login" className="btn btn-primary">Sign in</Link><Link to="/register" className="btn btn-ghost">Create account</Link></div>}
+        <nav className="mm-nav" aria-label="Menu">{NAV.map(([l, to], i) => { const I = NAV_ICON[i] || Gift; return <NavLink key={to} to={to} style={{ '--i': i }}><span className="mm-ic"><I size={19} /></span>{l}<ChevronRight size={17} /></NavLink>; })}</nav>
+        <div className="mm-quick">
+          <Link to="/orders"><Package size={20} />Orders</Link><Link to="/wishlist"><Heart size={20} />Wishlist{wishIds.length > 0 && <i>{wishIds.length}</i>}</Link><Link to="/cart"><ShoppingBag size={20} />Cart{cartCount > 0 && <i>{cartCount}</i>}</Link>
+        </div>
+        <div className="mm-foot">
+          {isStaff && <Link to="/admin" className="mm-link"><LayoutDashboard size={18} />Admin dashboard</Link>}
+          {s.phone && <a href={`tel:${s.phone}`} className="mm-link"><Phone size={18} />{s.phone}</a>}
+          {s.supportEmail && <a href={`mailto:${s.supportEmail}`} className="mm-link"><Mail size={18} />{s.supportEmail}</a>}
+          {user && <button type="button" className="mm-link mm-out" onClick={() => { setMenuOpen(false); logout(); }}><LogOut size={18} />Sign out</button>}
+        </div>
+      </aside>
+    </div>
 
     <main id="main"><Outlet /></main>
 

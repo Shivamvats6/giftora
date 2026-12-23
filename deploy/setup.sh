@@ -13,7 +13,7 @@ PM2_NAME="giftora-api"
 
 echo "==> 1/8 System packages"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
+apt-get update -y --allow-releaseinfo-change || echo "Warning: apt-get update had errors from another repository; continuing."
 apt-get install -y git curl nginx certbot python3-certbot-nginx ca-certificates openssl
 
 echo "==> 2/8 Node.js"
@@ -41,7 +41,7 @@ if [ ! -f server/.env ]; then
   [ -n "$MONGO" ] || { echo "MONGODB_URI is required."; exit 1; }
   read -rp "Admin email (for 'create-admin'): " ADMIN_MAIL
   JWT="$(openssl rand -hex 48)"; ENC="$(openssl rand -hex 48)"
-  umask 077
+  ( umask 077
   cat > server/.env <<ENV
 MONGODB_URI=$MONGO
 JWT_SECRET=$JWT
@@ -57,6 +57,7 @@ ADMIN_EMAIL=$ADMIN_MAIL
 ADMIN_PASSWORD=
 UPLOAD_DIR=uploads
 ENV
+  )
   chmod 600 server/.env
   echo "Created server/.env with freshly generated secrets."
   echo "IMPORTANT: if this is a database that already holds saved Razorpay/SMTP keys from your local run, those were encrypted with your OLD SETTINGS_ENCRYPTION_KEY."
@@ -72,6 +73,7 @@ echo "==> 5/8 Install dependencies and build the website"
 npm install --omit=dev --prefix server
 npm install --prefix client
 npm run build --prefix client
+chmod -R o+rX client/dist   # nginx must be able to read the built site
 mkdir -p server/uploads
 
 echo "==> 6/8 Start the API with pm2"

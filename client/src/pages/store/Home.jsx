@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Briefcase, CreditCard, Gift, Headset, Plane, ShieldCheck, Star, Tag, Ticket, Users, Zap, Send } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -18,20 +18,31 @@ function Hero({ banner, settings, products, brands }) {
   const cards = (products.length ? products : brands).slice(0, 3);
   const mobImg = banner?.mobileImage ? mediaUrl(banner.mobileImage) : '';
   const words = String(title || '').split(' ').filter(Boolean);
-  return <section className="st-hero">
-    <div className={`st-hero-in ${img ? 'has-img' : ''}`}>
-      {img && <div className="st-hero-bg" style={{ '--hero-img': `url(${img})`, '--hero-img-m': `url(${mobImg || img})` }} aria-hidden="true" />}
+  const heroRef = useRef(null);
+  // Mobile only: copy drifts up and fades, art slides, as the page scrolls.
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !window.matchMedia('(max-width: 899px) and (prefers-reduced-motion: no-preference)').matches) return undefined;
+    let raf = 0;
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const y = Math.min(Math.max(window.scrollY, 0), 600); el.style.setProperty('--py', `${(y * 0.22).toFixed(1)}px`); el.style.setProperty('--fade', String(Math.max(0, 1 - y / 480).toFixed(2))); }); };
+    on(); window.addEventListener('scroll', on, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on); };
+  }, []);
+  return <section className="st-hero" ref={heroRef}>
+    <div className={`st-hero-in ${img || mobImg ? 'has-img' : ''} ${mobImg ? 'has-mimg' : ''}`}>
+      {(img || mobImg) && <div className="st-hero-bg" style={{ '--hero-img': `url(${img || mobImg})`, '--hero-img-m': `url(${mobImg || img})` }} aria-hidden="true" />}
+      {mobImg && <div className="st-hero-fx" aria-hidden="true"><i className="fx-glow" />{[1, 2, 3, 4, 5, 6, 7].map(n => <i key={n} className={`fx-s fx-s${n}`} />)}</div>}
       <div className="container st-hero-grid">
       <div className="st-hero-copy">
-        {banner?.eyebrow && <span className="st-pill hz hz-0">{banner.eyebrow}</span>}
+        <span className="st-pill hz hz-0">{banner?.eyebrow || 'Premium digital gifting'}</span>
         <h1 aria-label={title}>{words.map((w, i) => <span key={i} className="hw" aria-hidden="true"><span style={{ '--i': i }}>{w}</span>{' '}</span>)}</h1><p className="hz hz-2">{sub}</p>
-        <div className="row row-wrap hz hz-3" style={{ gap: 10 }}>
+        <div className="row row-wrap hz hz-3 st-hero-cta" style={{ gap: 10 }}>
           <Link to={banner?.ctaLink || '/gift-cards'} className="btn btn-warm btn-lg">{banner?.ctaText || 'Explore gift cards'}<ArrowRight size={18} /></Link>
           <Link to="/corporate" className="btn btn-lg st-btn-glass">Corporate gifting</Link>
         </div>
-        <ul className="st-hero-trust hz hz-4"><li><Zap size={16} />Delivered by email</li><li><ShieldCheck size={16} />Verified payments</li></ul>
+        <ul className="st-hero-trust hz hz-4"><li><Zap size={16} />Delivered by email</li><li className="tr-div" aria-hidden="true" /><li><ShieldCheck size={16} />Verified payments</li></ul>
       </div>
-      {!img && <div className="st-hero-art" aria-hidden="true">{cards.length ? cards.map((c, i) => <GiftCardArt key={c._id} className={`st-hero-card st-hc-${i}`} name={c.name} brand={c.brandName || c.name} type={c.type || 'gift-card'} />) : <GiftCardArt className="st-hero-card st-hc-0" brand={settings.siteName} />}</div>}
+      {!img && !mobImg && <div className="st-hero-art" aria-hidden="true">{cards.length ? cards.map((c, i) => <GiftCardArt key={c._id} className={`st-hero-card st-hc-${i}`} name={c.name} brand={c.brandName || c.name} type={c.type || 'gift-card'} />) : <GiftCardArt className="st-hero-card st-hc-0" brand={settings.siteName} />}</div>}
       </div>
     </div>
   </section>;
