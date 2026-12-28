@@ -16,6 +16,8 @@ export const smtpProvider = {
   async send(cfg, { to, subject, html, text, replyTo }) {
     const info = await transportFor(cfg).sendMail({
       from: { name: cfg.fromName || 'GIFtora', address: cfg.fromEmail }, to, subject, html, text, replyTo: replyTo || cfg.replyTo || undefined,
+      // Marks this as an automatic transactional message (OTP, receipts) so mail servers do not treat it as bulk mail.
+      headers: { 'Auto-Submitted': 'auto-generated', 'X-Auto-Response-Suppress': 'OOF, AutoReply' },
     });
     return { id: info.messageId, accepted: info.accepted };
   },

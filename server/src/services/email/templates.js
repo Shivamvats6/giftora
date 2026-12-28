@@ -27,13 +27,13 @@ export function renderLayout({ subject, body, vars, brand }) {
       : `<p style="margin:0 0 16px;line-height:1.65">${linkify(p.replace(/\n/g, '<br>'))}</p>`;
   }).join('');
   const color = brand.primaryColor || '#7045E8';
-  const logo = brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="${esc(brand.siteName)}" height="34" style="display:block;border:0">` : `<span style="font:800 22px Arial,sans-serif;color:#fff;letter-spacing:-.5px">${esc(brand.siteName)}</span>`;
-  const html = `<!doctype html><html><body style="margin:0;background:#FAF9FD;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#211D32">
+  const logo = brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="${esc(brand.siteName)}" height="34" style="display:block;border:0;color:#fff;font:800 20px Arial,sans-serif">` : `<span style="font:800 22px Arial,sans-serif;color:#fff;letter-spacing:-.5px">${esc(brand.siteName)}</span>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(fill(subject, vars))}</title></head><body style="margin:0;background:#FAF9FD;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#211D32">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(23,19,41,.08)">
-<tr><td style="background:linear-gradient(135deg,#171329,${color});padding:22px 28px">${logo}</td></tr>
+<tr><td bgcolor="#171329" style="background:linear-gradient(135deg,#171329,${color});padding:22px 28px">${logo}</td></tr>
 <tr><td style="padding:30px 28px 10px;font-size:15px">${paras}</td></tr>
-<tr><td style="padding:18px 28px 28px;font-size:12px;color:#858197;border-top:1px solid #EFEDF5">${esc(brand.siteName)} · ${esc(brand.tagline || '')}<br>${esc(brand.supportEmail || '')}</td></tr>
+<tr><td style="padding:18px 28px 28px;font-size:12px;color:#858197;border-top:1px solid #EFEDF5">${esc(brand.siteName)} · ${esc(brand.tagline || '')}<br>${esc(brand.supportEmail || '')}<br>This is an automatic message about your ${esc(brand.siteName)} account. Please do not share your codes with anyone.</td></tr>
 </table></td></tr></table></body></html>`;
   const text = fill(body, vars) + `\n\n— ${brand.siteName}`;
   return { subject: fill(subject, vars), html, text };
