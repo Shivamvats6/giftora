@@ -21,7 +21,7 @@ const A = n => lazy(() => import(`./pages/admin/${n}.jsx`));
 const Info = k => lazy(() => import('./pages/store/Info.jsx').then(m => ({ default: m[k] })));
 
 const Home = S('Home'), Shop = S('Shop'), Categories = S('Categories'), Brands = S('Brands'), BrandDetail = S('BrandDetail'), ProductDetail = S('ProductDetail'),
-  Cart = S('Cart'), Wishlist = S('Wishlist'), Checkout = S('Checkout'), OrderSuccess = S('OrderSuccess'), Account = S('Account'), Orders = S('Orders'), OrderDetail = S('OrderDetail'),
+  Cart = S('Cart'), Wishlist = S('Wishlist'), Checkout = S('Checkout'), OrderSuccess = S('OrderSuccess'), Account = S('Account'), Orders = S('Orders'), OrderDetail = S('OrderDetail'), EnquiryDetail = S('EnquiryDetail'),
   Login = S('Login'), Register = S('Register'), ForgotPassword = S('ForgotPassword'), ResetPassword = S('ResetPassword'), Contact = S('Contact'), Corporate = S('Corporate'),
   About = Info('About'), Faqs = Info('Faqs'), Privacy = Info('Privacy'), Terms = Info('Terms'), Refund = Info('Refund');
 
@@ -60,6 +60,7 @@ function App() {
         <Route path="account" element={<Account />} />
         <Route path="orders" element={<Orders />} />
         <Route path="orders/:id" element={<OrderDetail />} />
+        <Route path="enquiries/:id" element={<EnquiryDetail />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="forgot-password" element={<ForgotPassword />} />

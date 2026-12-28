@@ -102,10 +102,10 @@ r.post('/enquiries', writeLimiter, optionalAuth, asyncHandler(async (req, res) =
     } catch (e) { throw e instanceof HttpError ? e : bad('Some items could not be added to your enquiry'); }
   }
   const reference = 'ENQ-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.random().toString(36).slice(2, 4).toUpperCase();
-  const enquiry = await Enquiry.create({ ...b, reference, items, estimatedTotal, user: req.user?._id });
+  const enquiry = await Enquiry.create({ ...b, reference, items, estimatedTotal, user: req.user?._id, updates: [{ status: 'new', title: 'Enquiry received', message: 'We have received your enquiry. Our team will review it and get back to you shortly.', by: 'system' }] });
   fire(notifyCustomer('enquiryReceived', { email: enquiry.email, phone: enquiry.phone, vars: { name: enquiry.name, reference } }));
   fire(notifyAdmin('newEnquiry', { title: `New enquiry ${reference}`, details: `${enquiry.name} · ${enquiry.email} · ${enquiry.phone || ''}\n${enquiry.company ? enquiry.company + '\n' : ''}${enquiry.message || ''}` }));
-  res.status(201).json({ message: 'Thank you! We will be in touch shortly.', reference });
+  res.status(201).json({ message: 'Thank you! We will be in touch shortly.', reference, id: enquiry._id, tracked: !!req.user });
 }));
 
 export default r;

@@ -20,13 +20,13 @@ export default function Checkout() {
   const [quote, setQuote] = useState(null); const [qErr, setQErr] = useState('');
   const [form, setForm] = useState({ recipientName: '', recipientEmail: '', giftMessage: '' });
   const [eq, setEq] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', company: '', message: '', website: '' });
-  const [sent, setSent] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const [sent, setSent] = useState(null); const [sentId, setSentId] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const items = cart.map(i => ({ productId: i.product._id, denomination: i.denomination, quantity: i.quantity, recipientName: form.recipientName, recipientEmail: form.recipientEmail }));
   const key = JSON.stringify(cart.map(i => [i.key, i.quantity])) + (coupon?.code || '');
   useEffect(() => { if (!user || !cart.length) return; setQErr(''); api.post('/orders/quote', { items, couponCode: coupon?.code }).then(r => setQuote(r.data)).catch(e => { setQuote(null); setQErr(errMsg(e)); }); }, [key, user?.id]); // eslint-disable-line
 
   if (!user) return <Navigate to="/login" replace state={{ from: '/checkout' }} />;
-  if (sent) return <div className="container"><div className="st-done card card-pad"><span className="st-done-ico"><CheckCircle2 size={34} /></span><h1>Enquiry sent</h1><p className="muted">Reference <b className="num">{sent}</b>. Our team will contact you at {eq.email} shortly with next steps.</p><Link className="btn btn-primary" to="/shop">Continue exploring</Link></div></div>;
+  if (sent) return <div className="container"><div className="st-done card card-pad"><span className="st-done-ico"><CheckCircle2 size={34} /></span><h1>Enquiry sent</h1><p className="muted">Reference <b className="num">{sent}</b>. Our team will contact you at {eq.email} shortly with next steps.</p>{sentId && <p className="muted">You can follow every update on your Orders &amp; Enquiries page.</p>}{sentId && <Link className="btn btn-primary" to={`/enquiries/${sentId}`}>Track this enquiry</Link>}<Link className={`btn ${sentId ? 'btn-outline' : 'btn-primary'}`} to="/shop">Continue exploring</Link></div></div>;
   if (!cart.length) return <><PageHead title="Checkout" /><div className="container"><EmptyState icon={ShoppingBag} title="Your cart is empty" action={<Link to="/shop" className="btn btn-primary">Explore gifts</Link>} /></div></>;
   const totals = quote || estimate(cartSubtotal, coupon?.discount || 0, settings.checkout);
 
@@ -38,7 +38,7 @@ export default function Checkout() {
   };
   const doEnquiry = async e => {
     e.preventDefault(); setBusy(true); setErr('');
-    try { const { data } = await api.post('/enquiries', { ...eq, source: 'checkout', items: cart.map(i => ({ productId: i.product._id, denomination: i.denomination, quantity: i.quantity })) }); setSent(data.reference); nav('.', { replace: true }); }
+    try { const { data } = await api.post('/enquiries', { ...eq, source: 'checkout', items: cart.map(i => ({ productId: i.product._id, denomination: i.denomination, quantity: i.quantity })) }); setSent(data.reference); setSentId(data.tracked ? data.id : null); nav('.', { replace: true }); }
     catch (x) { setErr(errMsg(x)); } finally { setBusy(false); }
   };
   const p = settings.payment || {};

@@ -7,7 +7,7 @@ import { Dropdown, MenuItem, MenuSep } from './ui';
 
 const NAV = [['Gift Cards', '/gift-cards'], ['Prepaid Cards', '/prepaid-cards'], ['Travel & Experiences', '/travel'], ['Employee Benefits', '/benefits'], ['Corporate Gifting', '/corporate']];
 const NAV_ICON = [Gift, CreditCard, Plane, Users, Briefcase];
-const BOTTOM = [['Home', '/', Home, true], ['Explore', '/shop', Compass], ['Categories', '/categories', LayoutGrid], ['My Orders', '/orders', Package], ['Account', '/account', User]];
+const BOTTOM = [['Home', '/', Home, true], ['Explore', '/shop', Compass], ['Categories', '/categories', LayoutGrid], ['Orders', '/orders', Package], ['Account', '/account', User]];
 
 function SearchBar({ autoFocus, onDone, className = '' }) {
   const nav = useNavigate(); const [q, setQ] = useState('');
@@ -40,7 +40,7 @@ export default function StoreLayout() {
           <button type="button" className="icon-btn only-mobile mh-burger" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu size={24} /></button>
           <div className="only-desktop">
             {user ? <Dropdown trigger={o => <button className="user-pill" aria-expanded={o}><span className="avatar" style={{ width: 30, height: 30, borderRadius: 10, fontSize: 12 }}>{user.name[0]}</span><span>{user.name.split(' ')[0]}</span><ChevronDown size={15} /></button>}>
-              <MenuItem as={Link} to="/account" icon={User}>My account</MenuItem><MenuItem as={Link} to="/orders" icon={Package}>My orders</MenuItem><MenuItem as={Link} to="/wishlist" icon={Heart}>Wishlist</MenuItem>
+              <MenuItem as={Link} to="/account" icon={User}>My account</MenuItem><MenuItem as={Link} to="/orders" icon={Package}>Orders &amp; Enquiries</MenuItem><MenuItem as={Link} to="/wishlist" icon={Heart}>Wishlist</MenuItem>
               {isStaff && <><MenuSep /><MenuItem as={Link} to="/admin" icon={LayoutDashboard}>Admin dashboard</MenuItem></>}
               <MenuSep /><MenuItem icon={LogOut} danger onClick={logout}>Sign out</MenuItem></Dropdown>
               : <Link to="/login" className="btn btn-primary btn-sm">Sign in</Link>}

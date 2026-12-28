@@ -16,7 +16,7 @@ const filter = qs => {
 };
 r.get('/customers', requirePerm('customers.view'), asyncHandler(async (req, res) => {
   const out = await paginate(User, filter(req.query), { page: req.query.page, limit: req.query.limit || 20, select: '-wishlist -addresses' });
-  const stats = await Order.aggregate([{ $match: { user: { $in: out.items.map(u => u._id) }, paymentStatus: 'paid' } }, { $group: { _id: '$user', orders: { $sum: 1 }, spent: { $sum: '$total' } } }]).catch(() => []);
+  const stats = await Order.aggregate([{ $match: { user: { $in: out.items.map(u => u._id) }, paymentStatus: { $in: ['paid', 'offline'] } } }, { $group: { _id: '$user', orders: { $sum: 1 }, spent: { $sum: '$total' } } }]).catch(() => []);
   const m = Object.fromEntries(stats.map(s => [String(s._id), s]));
   out.items = out.items.map(u => ({ ...u, orders: m[String(u._id)]?.orders || 0, spent: m[String(u._id)]?.spent || 0 }));
   res.json(out);

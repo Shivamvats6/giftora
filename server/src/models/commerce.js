@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 const { Schema, model } = mongoose;
 
 export const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'completed', 'cancelled', 'refunded'];
-export const PAYMENT_STATUSES = ['pending', 'created', 'paid', 'failed', 'cancelled', 'refunded', 'demo'];
+export const PAYMENT_STATUSES = ['pending', 'created', 'paid', 'failed', 'cancelled', 'refunded', 'demo', 'offline'];
 
 const orderSchema = new Schema({
   orderNumber: { type: String, unique: true, index: true },
@@ -17,6 +17,7 @@ const orderSchema = new Schema({
   tax: { type: Number, default: 0 }, shipping: { type: Number, default: 0 },
   total: Number, currency: { type: String, default: 'INR' },
   couponCode: String, couponCounted: { type: Boolean, default: false },
+  enquiry: { type: Schema.Types.ObjectId, ref: 'Enquiry', index: true, sparse: true }, enquiryReference: String, // set when an enquiry was completed into an order
   paymentMethod: { type: String, default: 'razorpay' },
   paymentStatus: { type: String, default: 'pending', index: true },
   paymentMode: String, // test | live
@@ -36,7 +37,9 @@ orderSchema.index({ 'payment.razorpayPaymentId': 1 }, { unique: true, partialFil
 orderSchema.index({ createdAt: -1 });
 export const Order = model('Order', orderSchema);
 
-export const ENQUIRY_STATUSES = ['new', 'contacted', 'in-discussion', 'converted', 'closed'];
+// Workflow used while online payment is off. Older values (contacted, in-discussion, converted) are kept so existing records still load.
+export const ENQUIRY_STATUSES = ['new', 'in-review', 'quote-sent', 'confirmed', 'processing', 'completed', 'closed', 'cancelled'];
+export const LEGACY_ENQUIRY_STATUSES = { contacted: 'in-review', 'in-discussion': 'in-review', converted: 'confirmed' };
 export const Enquiry = model('Enquiry', new Schema({
   reference: { type: String, unique: true },
   name: { type: String, required: true, trim: true },
@@ -49,6 +52,11 @@ export const Enquiry = model('Enquiry', new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User' },
   status: { type: String, default: 'new', index: true },
   notes: [{ text: String, by: String, at: { type: Date, default: Date.now } }],
+  // Customer-visible updates (status changes + messages from the team). Shown on the customer's Orders & Enquiries page.
+  updates: [{ status: String, title: String, message: String, templateKey: String, by: String, channels: [String], at: { type: Date, default: Date.now } }],
+  lastUpdateAt: Date, customerSeenAt: Date,
+  finalTotal: Number, paymentNote: String, closedAt: Date,
+  order: { type: Schema.Types.ObjectId, ref: 'Order' }, orderNumber: String,
   contactLog: [{ channel: String, subject: String, message: String, by: String, ok: Boolean, error: String, at: { type: Date, default: Date.now } }],
 }, { timestamps: true }));
 

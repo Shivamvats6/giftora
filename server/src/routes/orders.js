@@ -35,7 +35,8 @@ r.post('/', authLimiter, asyncHandler(async (req, res) => {
   const { order, checkout } = await createOrder(req.user, req.body);
   res.status(201).json({ message: 'Order created', order: view(order), checkout });
 }));
-r.get('/my', asyncHandler(async (req, res) => res.json((await Order.find({ user: req.user._id }).sort('-createdAt').limit(200)).map(view))));
+// Orders that came from a completed enquiry are shown under Enquiries, so they are left out here to avoid duplicates.
+r.get('/my', asyncHandler(async (req, res) => res.json((await Order.find({ user: req.user._id, enquiry: { $exists: false } }).sort('-createdAt').limit(200)).map(view))));
 r.get('/:id', asyncHandler(async (req, res) => {
   const perms = await userPermissions(req.user);
   const o = perms.includes('*') || perms.includes('orders.view') ? await Order.findById(req.params.id) : await Order.findOne({ _id: req.params.id, user: req.user._id });

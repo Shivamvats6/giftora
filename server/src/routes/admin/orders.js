@@ -16,6 +16,7 @@ export function orderFilter(qs) {
   const q = {};
   if (qs.status) q.orderStatus = String(qs.status);
   if (qs.paymentStatus) q.paymentStatus = String(qs.paymentStatus);
+  if (qs.source === 'enquiry') q.paymentMethod = 'enquiry'; else if (qs.source === 'online') q.paymentMethod = { $ne: 'enquiry' };
   if (qs.search) { const re = new RegExp(escapeRegex(String(qs.search).slice(0, 60)), 'i'); q.$or = [{ orderNumber: re }, { 'customer.name': re }, { 'customer.email': re }, { 'customer.phone': re }]; }
   if (qs.from || qs.to) { q.createdAt = {}; if (qs.from) q.createdAt.$gte = new Date(qs.from); if (qs.to) q.createdAt.$lte = new Date(new Date(qs.to).getTime() + 86400000 - 1); }
   if (qs.minTotal || qs.maxTotal) { q.total = {}; if (qs.minTotal) q.total.$gte = Number(qs.minTotal); if (qs.maxTotal) q.total.$lte = Number(qs.maxTotal); }

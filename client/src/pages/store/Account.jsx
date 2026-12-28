@@ -28,7 +28,7 @@ export default function Account() {
   const showVerify = settings.otp?.emailEnabled || settings.otp?.phoneEnabled;
   return <><PageHead title={`Hello, ${user.name.split(' ')[0]}`} subtitle={user.email} />
     <div className="container st-account">
-      <div className="st-quick"><Link to="/orders" className="card"><Package size={22} /><b>My orders</b><span className="muted">Track and manage</span></Link><Link to="/wishlist" className="card"><Heart size={22} /><b>Wishlist</b><span className="muted">Saved gifts</span></Link>{isStaff && <Link to="/admin" className="card"><LayoutDashboard size={22} /><b>Admin</b><span className="muted">Open dashboard</span></Link>}</div>
+      <div className="st-quick"><Link to="/orders" className="card"><Package size={22} /><b>Orders &amp; Enquiries</b><span className="muted">Track and manage</span></Link><Link to="/wishlist" className="card"><Heart size={22} /><b>Wishlist</b><span className="muted">Saved gifts</span></Link>{isStaff && <Link to="/admin" className="card"><LayoutDashboard size={22} /><b>Admin</b><span className="muted">Open dashboard</span></Link>}</div>
       <div className="st-account-grid">
         <form className="card card-pad stack" onSubmit={saveProfile}><h3>Profile</h3><Input label="Full name" value={name} onChange={e => setName(e.target.value)} required /><Input label="Email" value={user.email} disabled /><Input label="Mobile" value={user.phone ? `+${user.phone}` : 'Not added'} disabled /><Button type="submit" loading={busy} disabled={name === user.name}>Save changes</Button></form>
         <div className="stack">

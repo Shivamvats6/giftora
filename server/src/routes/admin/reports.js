@@ -23,7 +23,7 @@ function fillDays(from, to, rows, defaults) {
 
 async function analytics(from, to) {
   const created = { createdAt: { $gte: from, $lte: to } };
-  const paid = { ...created, paymentStatus: 'paid' };
+  const paid = { ...created, paymentStatus: { $in: ['paid', 'offline'] } };
   const [rev, byStatus, byPay, top, cust, enq, totals] = await Promise.all([
     Order.aggregate([{ $match: paid }, { $group: { _id: dayKey('$createdAt'), revenue: { $sum: '$total' }, orders: { $sum: 1 } } }]),
     Order.aggregate([{ $match: created }, { $group: { _id: '$orderStatus', count: { $sum: 1 } } }]),
@@ -59,7 +59,7 @@ r.get('/overview', requirePerm('dashboard.view'), asyncHandler(async (req, res) 
     ActivityLog.find().sort('-createdAt').limit(8).lean(),
     Subscriber.countDocuments({ active: true }),
   ]);
-  const allTime = await Order.aggregate([{ $match: { paymentStatus: 'paid' } }, { $group: { _id: null, total: { $sum: '$total' } } }]);
+  const allTime = await Order.aggregate([{ $match: { paymentStatus: { $in: ['paid', 'offline'] } } }, { $group: { _id: null, total: { $sum: '$total' } } }]);
   const perms = await userPermissions(req.user);
   const canLogs = perms.includes('*') || perms.includes('logs.view');
   // Backwards-compatible top-level fields (products, orders, users, revenue, recent) plus the new dashboard payload.

@@ -10,6 +10,7 @@ export const TEMPLATE_META = {
   orderStatus: { label: 'Order status update', vars: ['name', 'orderNumber', 'status', 'note', 'orderUrl'], subject: 'Order {{orderNumber}} is now {{status}}', body: 'Hi {{name}},\n\nThe status of your order {{orderNumber}} has changed to: {{status}}.\n\n{{note}}\n\nView details: {{orderUrl}}' },
   passwordReset: { label: 'Password reset', vars: ['name', 'resetUrl', 'expiryMinutes'], subject: 'Reset your password', body: 'Hi {{name}},\n\nWe received a request to reset your password. Use the link below to choose a new one. It expires in {{expiryMinutes}} minutes.\n\n{{resetUrl}}\n\nIf you did not request this, no action is needed.' },
   enquiryReceived: { label: 'Enquiry received', vars: ['name', 'reference', 'siteName'], subject: 'We received your enquiry {{reference}}', body: 'Hi {{name}},\n\nThanks for contacting {{siteName}}. Your enquiry reference is {{reference}}. Our team will get back to you shortly.' },
+  enquiryUpdate: { label: 'Enquiry update', vars: ['name', 'reference', 'statusLabel', 'statusLine', 'message', 'trackLine', 'siteName'], subject: 'Update on your enquiry {{reference}}: {{statusLabel}}', body: 'Hi {{name}},\n\n{{statusLine}}\n\n{{message}}\n\n{{trackLine}}' },
   adminNotification: { label: 'Admin notification', vars: ['title', 'details', 'adminUrl'], subject: '[Admin] {{title}}', body: '{{title}}\n\n{{details}}\n\nOpen dashboard: {{adminUrl}}' },
 };
 
