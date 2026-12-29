@@ -32,7 +32,7 @@ export const DEFAULTS = {
     },
   },
   otp: {
-    emailEnabled: true, phoneEnabled: true, requireEmailVerification: true, requirePhoneVerification: true,
+    emailEnabled: true, phoneEnabled: false, requireEmailVerification: true, requirePhoneVerification: false,
     length: 6, expiryMinutes: 10, resendCooldownSeconds: 45, maxAttempts: 5, maxResendsPerHour: 5, ratePerIpPerHour: 20,
     emailProvider: 'smtp', phoneProvider: 'whatsapp',
     msg91: { authKey: '', templateId: '', senderId: '' },

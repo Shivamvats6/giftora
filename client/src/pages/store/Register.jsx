@@ -35,10 +35,11 @@ function VerifyStep({ channel, target, length, onVerified, onBack }) {
 
 export default function Register() {
   usePageTitle('Create account');
-  const { user, register, settings } = useApp(); const nav = useNavigate(); const loc = useLocation();
+  const { user, register, settings, refreshStore } = useApp(); const nav = useNavigate(); const loc = useLocation();
   const otp = settings.otp || {};
-  const needEmail = !!otp.requireEmailVerification, needPhone = !!otp.requirePhoneVerification, len = otp.length || 6;
+  const needEmail = !!otp.requireEmailVerification, len = otp.length || 6;
   const [step, setStep] = useState('form'); const [f, setF] = useState({ name: '', email: '', phone: '', password: '' });
+  const needPhone = !!otp.requirePhoneVerification && !!f.phone.trim();
   const [tokens, setTokens] = useState({}); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const to = loc.state?.from || '/account';
   if (user && step !== 'done') return <Navigate to={to} replace />;
@@ -46,7 +47,7 @@ export default function Register() {
   const submit = async t => {
     setBusy(true); setErr('');
     try { await register({ ...f, emailToken: t.emailToken, phoneToken: t.phoneToken }); nav(to, { replace: true }); }
-    catch (x) { setErr(errMsg(x)); setStep('form'); } finally { setBusy(false); }
+    catch (x) { const m = errMsg(x); setErr(/verify your/i.test(m) ? 'Verification settings changed. Please press Create account again to verify with the OTP.' : m); setStep('form'); if (/verify your/i.test(m)) refreshStore?.(); } finally { setBusy(false); }
   };
   const next = (from, t) => { const order = ['form', ...(needEmail ? ['email'] : []), ...(needPhone ? ['phone'] : []), 'final']; const n = order[order.indexOf(from) + 1]; if (n === 'final') submit(t); else setStep(n); };
   const start = e => {

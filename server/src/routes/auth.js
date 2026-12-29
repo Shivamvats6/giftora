@@ -37,10 +37,9 @@ r.post('/register', authLimiter, asyncHandler(async (req, res) => {
   const b = check(req.body, { name: { required: true, label: 'Name', max: 100 }, email: { type: 'email', required: true, label: 'Email' }, phone: { label: 'Mobile number', max: 20 }, password: passwordRule, emailToken: {}, phoneToken: {} });
   const [otp, wa] = await Promise.all([getGroup('otp'), getGroup('whatsapp')]);
   const needEmail = otp.emailEnabled && otp.requireEmailVerification;
-  const needPhone = otp.phoneEnabled && otp.requirePhoneVerification;
+  const needPhone = otp.phoneEnabled && otp.requirePhoneVerification && !!String(b.phone || '').trim();
   const phone = b.phone ? normalizePhone(b.phone, wa.defaultCountryCode) : '';
   if (b.phone && !phone) throw bad('Enter a valid mobile number');
-  if (needPhone && !phone) throw bad('Mobile number is required');
   if (needEmail && !b.emailToken) throw bad('Verify your email with the OTP before registering');
   if (needPhone && !b.phoneToken) throw bad('Verify your mobile number with the OTP before registering');
   if (await User.exists({ email: b.email })) throw new HttpError(409, 'This email is already registered');

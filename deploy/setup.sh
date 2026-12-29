@@ -3,7 +3,7 @@
 # Safe to re-run. Does not touch other nginx sites or other apps on the server.
 set -euo pipefail
 
-DOMAIN="${DOMAIN:-giftora.devobyte.in}"
+DOMAIN="${DOMAIN:-giftoracards.com}"
 REPO="${REPO:-https://github.com/Shivamvats6/giftora.git}"
 APP_DIR="${APP_DIR:-/var/www/giftora}"
 APP_PORT="${APP_PORT:-5050}"          # 5050 on purpose: other apps on this VPS may already use 5000
