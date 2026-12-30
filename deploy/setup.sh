@@ -85,6 +85,7 @@ pm2 startup systemd -u root --hp /root >/dev/null 2>&1 || true
 echo "==> 7/8 nginx"
 sed "s#__DOMAIN__#$DOMAIN#g; s#__APP_DIR__#$APP_DIR#g; s#__PORT__#$(grep -E '^PORT=' server/.env | cut -d= -f2)#g" deploy/nginx-giftora.conf > /etc/nginx/sites-available/giftora
 ln -sf /etc/nginx/sites-available/giftora /etc/nginx/sites-enabled/giftora
+bash deploy/enable-seo.sh
 nginx -t
 systemctl reload nginx
 

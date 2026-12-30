@@ -43,7 +43,7 @@ export function Summary({ totals, coupon, label = 'Estimated total' }) {
 }
 
 export default function Cart() {
-  usePageTitle('Your cart');
+  usePageTitle('Your cart', { noindex: true });
   const { cart, cartSubtotal, settings, clearCart } = useApp(); const nav = useNavigate();
   const cp = useCoupon();
   const totals = estimate(cartSubtotal, cp.coupon?.discount || 0, settings.checkout);

@@ -8,7 +8,7 @@ import { useFetch, usePageTitle } from '../../components/store/hooks';
 import { usePayment } from '../../components/store/usePayment';
 
 export default function OrderSuccess() {
-  usePageTitle('Order status');
+  usePageTitle('Order status', { noindex: true });
   const { id } = useParams(); const { user, settings } = useApp(); const pay = usePayment();
   const { data: o, loading, error, reload } = useFetch(() => api.get(`/orders/${id}`).then(r => r.data), [id]);
   if (!user) return <Navigate to="/login" replace state={{ from: `/order-success/${id}` }} />;

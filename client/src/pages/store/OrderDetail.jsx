@@ -11,7 +11,7 @@ import { PageHead } from '../../components/store/Section';
 export default function OrderDetail() {
   const { id } = useParams(); const { user, settings } = useApp(); const pay = usePayment(); const confirm = useConfirm(); const toast = useToast();
   const { data: o, loading, error, reload } = useFetch(() => api.get(`/orders/${id}`).then(r => r.data), [id]);
-  usePageTitle(o ? `Order ${o.orderNumber}` : 'Order');
+  usePageTitle(o ? `Order ${o.orderNumber}` : 'Order', { noindex: true });
   if (!user) return <Navigate to="/login" replace state={{ from: `/orders/${id}` }} />;
   if (loading) return <div className="container"><Skeleton h={320} r={24} /></div>;
   if (error) return <div className="container"><ErrorState text={error} onRetry={reload} /></div>;

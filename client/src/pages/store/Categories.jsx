@@ -9,7 +9,7 @@ import { useFetch, usePageTitle } from '../../components/store/hooks';
 
 const ICON = { gift: Gift, 'credit-card': CreditCard, plane: Plane, briefcase: Briefcase, users: Users, ticket: Ticket };
 export default function Categories() {
-  usePageTitle('Categories');
+  usePageTitle('Gift categories', { description: 'Explore gift cards and vouchers by category: shopping, food, travel, entertainment and more.' });
   const { data, loading, error, reload } = useFetch(() => api.get('/categories').then(r => r.data), []);
   return <><PageHead title="Categories" subtitle="Find the right kind of gift." />
     <div className="container st-sec" style={{ marginTop: 0 }}>{error ? <ErrorState text={error} onRetry={reload} /> : loading ? <div className="st-cats big">{[0, 1, 2, 3].map(i => <Skeleton key={i} h={110} r={20} />)}</div> : !data.length ? <EmptyState title="No categories yet" /> :

@@ -34,7 +34,7 @@ function VerifyStep({ channel, target, length, onVerified, onBack }) {
 }
 
 export default function Register() {
-  usePageTitle('Create account');
+  usePageTitle('Create account', { noindex: true });
   const { user, register, settings, refreshStore } = useApp(); const nav = useNavigate(); const loc = useLocation();
   const otp = settings.otp || {};
   const needEmail = !!otp.requireEmailVerification, len = otp.length || 6;

@@ -33,7 +33,7 @@ export default function Shop({ preset, search }) {
   const params = useMemo(() => ({ search: q || undefined, category: slug ? (cat?.slug || slug) : sp.get('category') || undefined, brand: sp.get('brand') || undefined, type: preset || sp.get('type') || undefined, minPrice: sp.get('minPrice') || undefined, maxPrice: sp.get('maxPrice') || undefined, offer: sp.get('offer') || undefined, sort: sp.get('sort') || 'featured', page: sp.get('page') || 1, limit: 12 }), [sp, q, slug, preset, cat]);
   const { data, loading, error, reload } = useFetch(() => api.get('/products', { params }).then(r => r.data), [JSON.stringify(params)]);
   const [title, sub] = search ? [q ? `Results for “${q}”` : 'Search', ''] : cat ? [cat.name, cat.description] : PRESET_TITLE[preset] || ['All gifts', 'Browse every gift card, prepaid card and experience.'];
-  usePageTitle(`${title} — ${store.settings.siteName}`);
+  usePageTitle(search ? title : cat ? (cat.seoTitle || `${cat.name} gift cards and vouchers`) : title, { description: cat ? (cat.seoDescription || cat.description) : (sub || undefined), noindex: !!search, image: cat?.image });
   const active = ['category', 'brand', 'type', 'minPrice', 'maxPrice', 'offer'].filter(k => sp.get(k) && !(k === 'type' && preset));
   const clear = () => { const n = new URLSearchParams(); if (q) n.set('q', q); setSp(n); };
   const filters = <Filters sp={sp} set={set} preset={preset} categories={store.categories} brands={store.brands} lockedCategory={!!slug} />;

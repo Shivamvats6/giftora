@@ -3,11 +3,13 @@ import store from './store.js';
 import auth, { wishlistRouter } from './auth.js';
 import { ordersRouter, paymentsRouter, razorpayWebhook } from './orders.js';
 import { enquiriesRouter } from './enquiries.js';
+import seo from './seo.js';
 import admin from './admin/index.js';
 import { asyncHandler } from '../utils/async.js';
 import { verifyWebhookChallenge, webhookSignatureValid, handleWebhook } from '../services/whatsapp.js';
 
 const r = Router();
+r.use(seo);
 r.use('/auth', auth);
 r.use('/wishlist', wishlistRouter);
 r.use('/orders', ordersRouter);

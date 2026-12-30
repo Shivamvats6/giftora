@@ -8,6 +8,7 @@ import GiftCardArt from '../../components/store/GiftCardArt';
 import ProductCard, { ProductSkeletons } from '../../components/store/ProductCard';
 import { Rail, SectionHead } from '../../components/store/Section';
 import Collections from '../../components/store/Collections';
+import { usePageTitle } from '../../components/store/hooks';
 
 const CAT_ICON = { gift: Gift, 'credit-card': CreditCard, plane: Plane, briefcase: Briefcase, users: Users, ticket: Ticket };
 const WHY_ICON = { zap: Zap, shield: ShieldCheck, gift: Gift, headset: Headset };
@@ -75,6 +76,10 @@ function Newsletter({ s, settings }) {
 export default function Home() {
   const { store, settings, loading, storeError, refreshStore } = useApp();
   const { banners, categories, brands, sections } = store;
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  usePageTitle(settings.seo?.metaTitle || `${settings.siteName} — ${settings.tagline || 'Gift cards and vouchers'}`, { description: settings.seo?.metaDescription, path: '/', jsonLd: [
+    { '@context': 'https://schema.org', '@type': 'Organization', name: settings.siteName, url: origin, logo: settings.logo ? mediaUrl(settings.logo) : undefined, email: settings.supportEmail || undefined, telephone: settings.phone || undefined, sameAs: Object.values(settings.social || {}).filter(Boolean) },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: settings.siteName, url: origin, potentialAction: { '@type': 'SearchAction', target: `${origin}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } }] });
   const hero = banners.find(b => b.placement === 'home-hero');
   const promos = banners.filter(b => b.placement === 'home-promo' || b.placement === 'home-offer');
   const lists = { featured: store.featured.length ? store.featured : store.products.filter(p => p.featured), trending: store.trending, offers: store.offers, bestsellers: store.bestsellers };
@@ -87,7 +92,7 @@ export default function Home() {
       switch (s.type) {
         case 'categories': return <Collections key={s.key} title={s.title} subtitle={s.subtitle} categories={categories} products={store.products} />;
         case 'brands': return brands.length ? <section key={s.key} className="container st-sec"><SectionHead title={s.title} subtitle={s.subtitle} to={s.ctaLink} cta={s.ctaText} />
-          <div className="st-bgrid">{brands.slice(0, 12).map(b => { const n = store.products.filter(p => p.brandName === b.name).length; return <Link key={b._id} to={`/brands/${b.slug}`} className="st-bt"><span className="st-bt-logo">{b.logo ? <img src={mediaUrl(b.logo)} alt="" loading="lazy" /> : <span>{b.name.trim()[0]}</span>}</span><b>{b.name}</b><small>{n > 0 ? `${n} ${n === 1 ? 'gift' : 'gifts'}` : 'View gifts'}</small><ArrowRight size={16} className="st-bt-go" /></Link>; })}</div></section> : null;
+          <div className="st-bgrid">{brands.slice(0, 12).map(b => { const n = store.products.filter(p => p.brandName === b.name).length; return <Link key={b._id} to={`/brands/${b.slug}`} className="st-bt"><span className="st-bt-logo">{b.logo ? <img src={mediaUrl(b.logo)} alt={`${b.name} logo`} loading="lazy" /> : <span>{b.name.trim()[0]}</span>}</span><b>{b.name}</b><small>{n > 0 ? `${n} ${n === 1 ? 'gift' : 'gifts'}` : 'View gifts'}</small><ArrowRight size={16} className="st-bt-go" /></Link>; })}</div></section> : null;
         case 'featured': case 'trending': case 'offers': case 'bestsellers': return <ProductSection key={s.key} s={s} list={lists[s.type]} />;
         case 'corporate': return <section key={s.key} className="container st-sec"><div className="st-corp"><div><h2>{s.title}</h2><p>{s.subtitle}</p><Link to={s.ctaLink || '/corporate'} className="btn btn-warm btn-lg">{s.ctaText || 'Request a quote'}<ArrowRight size={18} /></Link></div>
           <ul><li><Users size={18} />Bulk orders for teams and clients</li><li><Star size={18} />Custom branding on request</li><li><Headset size={18} />A single point of contact</li></ul></div></section>;

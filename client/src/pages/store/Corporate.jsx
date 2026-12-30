@@ -29,7 +29,7 @@ const FAQ = [
 function Monogram({ b }) { return <span className="co-mono">{(b.name || '?').slice(0, 1)}</span>; }
 
 export default function Corporate() {
-  usePageTitle('Corporate gifting');
+  usePageTitle('Corporate gifting and bulk orders', { description: 'Bulk gift cards for employees, clients and events. Custom branding, volume pricing and dedicated support. Request a quote.' });
   const { user, store, settings: s } = useApp();
   const quote = useRef(null);
   const [f, setF] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', company: '', quantity: '', budget: '', message: '', website: '' });

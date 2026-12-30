@@ -7,7 +7,7 @@ import { usePageTitle } from '../../components/store/hooks';
 import { PageHead } from '../../components/store/Section';
 
 export default function Contact() {
-  usePageTitle('Contact us');
+  usePageTitle('Contact us', { description: 'Questions about an order, bulk gifting or partnerships? Reach the team by email, phone or WhatsApp.' });
   const { settings: s, user } = useApp();
   const [f, setF] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', message: '', website: '' });
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [ref, setRef] = useState('');

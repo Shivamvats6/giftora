@@ -13,7 +13,7 @@ const TONE = { new: 'info', 'in-review': 'warning', 'quote-sent': 'orange', conf
 export default function EnquiryDetail() {
   const { id } = useParams(); const { user, settings } = useApp(); const confirm = useConfirm(); const toast = useToast();
   const { data: e, loading, error, reload } = useFetch(() => api.get(`/enquiries/${id}`).then(r => r.data), [id]);
-  usePageTitle(e ? `Enquiry ${e.reference}` : 'Enquiry');
+  usePageTitle(e ? `Enquiry ${e.reference}` : 'Enquiry', { noindex: true });
   if (!user) return <Navigate to="/login" replace state={{ from: `/enquiries/${id}` }} />;
   if (loading) return <div className="container"><Skeleton h={320} r={24} /></div>;
   if (error) return <div className="container"><ErrorState text={error} onRetry={reload} /></div>;

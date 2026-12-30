@@ -11,7 +11,7 @@ import { PageHead } from '../../components/store/Section';
 import { CartLine, Summary } from './Cart';
 
 export default function Checkout() {
-  usePageTitle('Checkout');
+  usePageTitle('Checkout', { noindex: true });
   const { user, cart, cartSubtotal, settings } = useApp(); const toast = useToast(); const nav = useNavigate();
   const pay = usePayment();
   const [mode, setMode] = useState(settings.payment?.onlineEnabled ? 'pay' : 'enquiry');

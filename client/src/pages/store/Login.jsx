@@ -8,7 +8,7 @@ import { AuthShell } from '../../components/store/Section';
 import { usePageTitle } from '../../components/store/hooks';
 
 export default function Login() {
-  usePageTitle('Sign in');
+  usePageTitle('Sign in', { noindex: true });
   const { user, login } = useApp(); const nav = useNavigate(); const loc = useLocation();
   const [f, setF] = useState({ email: '', password: '' }); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const to = loc.state?.from || '/account';

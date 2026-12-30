@@ -26,3 +26,8 @@ bash /var/www/giftora/deploy/update.sh
 - Health: `curl https://giftoracards.com/api/health`
 - Uploaded images live in `/var/www/giftora/server/uploads` (not in git). Back them up.
 - `server/.env` is created on the server and never committed.
+
+## SEO (sitemap, robots, crawler pages)
+`update.sh` runs `deploy/enable-seo.sh`, which adds `/sitemap.xml`, `/robots.txt` and crawler-ready pages to nginx. Check:
+`curl -s https://giftoracards.com/robots.txt`, `curl -s https://giftoracards.com/sitemap.xml | head`,
+`curl -s -A "Googlebot" https://giftoracards.com/ | grep -i "<title>\|canonical"`.

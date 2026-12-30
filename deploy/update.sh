@@ -9,4 +9,5 @@ npm install --prefix client
 npm run build --prefix client
 chmod -R o+rX client/dist
 pm2 reload giftora-api --update-env
+bash "$APP_DIR/deploy/enable-seo.sh" || echo "(SEO nginx step skipped: run it as root with sudo)"
 echo "Updated."

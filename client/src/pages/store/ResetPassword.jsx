@@ -7,7 +7,7 @@ import { AuthShell } from '../../components/store/Section';
 import { usePageTitle } from '../../components/store/hooks';
 
 export default function ResetPassword() {
-  usePageTitle('Choose a new password');
+  usePageTitle('Choose a new password', { noindex: true });
   const [q] = useSearchParams(); const nav = useNavigate(); const toast = useToast();
   const [pw, setPw] = useState(''); const [pw2, setPw2] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const token = q.get('token'), email = q.get('email');

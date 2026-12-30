@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Gift, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
@@ -6,6 +7,7 @@ import { errMsg } from '../../lib/api';
 import { Button, Input } from '../../components/ui';
 
 export default function AdminLogin() {
+  useEffect(() => { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m); return () => m.remove(); }, []);
   const { user, isStaff, login, logout, settings } = useApp();
   const [f, setF] = useState({ email: '', password: '' }); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const nav = useNavigate(); const loc = useLocation();

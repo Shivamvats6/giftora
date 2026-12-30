@@ -17,7 +17,7 @@ function Verify({ channel, open, onClose, onDone }) {
 }
 
 export default function Account() {
-  usePageTitle('My account');
+  usePageTitle('My account', { noindex: true });
   const { user, logout, refreshUser, isStaff, settings } = useApp(); const nav = useNavigate(); const toast = useToast();
   const [name, setName] = useState(user?.name || ''); const [busy, setBusy] = useState(false); const [verify, setVerify] = useState(null);
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' }); const [pwBusy, setPwBusy] = useState(false);

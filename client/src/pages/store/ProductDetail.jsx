@@ -17,7 +17,8 @@ export default function ProductDetail() {
   const { addToCart, toggleWishlist, isWishlisted, settings } = useApp();
   const { data: p, loading, error, reload } = useFetch(() => api.get(`/products/${id}`).then(r => r.data), [id]);
   const [denom, setDenom] = useState(null); const [qty, setQty] = useState(1); const [tab, setTab] = useState('redeem'); const [img, setImg] = useState(0);
-  usePageTitle(p ? `${p.name} · ${settings.siteName}` : '');
+  const lowPrice = p ? (() => { const v = (p.variants?.filter(x => x.active !== false).map(x => x.value) || []).concat(p.denominations || []).filter(Boolean); return Math.round((v.length ? Math.min(...v) : p.price || 0) * (1 - (p.discount || 0) / 100) * 100) / 100; })() : 0;
+  usePageTitle(p ? (p.seoTitle || `${p.name} — buy online`) : '', p ? { description: p.seoDescription || p.shortDescription || p.description || `Buy ${p.name} online. ${p.delivery || 'Digital delivery'}.`, image: p.image ? mediaUrl(p.image) : undefined, type: 'product', path: `/product/${p.slug || p._id}`, jsonLd: { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: String(p.description || p.shortDescription || '').slice(0, 500) || undefined, image: p.image ? [mediaUrl(p.image)] : undefined, sku: String(p.slug || p._id), category: p.categoryName, brand: p.brandName ? { '@type': 'Brand', name: p.brandName } : undefined, offers: lowPrice ? { '@type': 'Offer', priceCurrency: 'INR', price: String(lowPrice), availability: p.stock === 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url: `${window.location.origin}/product/${p.slug || p._id}` } : undefined } } : {});
   if (loading) return <div className="container st-pd"><Skeleton h={320} r={24} /><div className="stack"><Skeleton h={34} w="70%" /><Skeleton h={20} w="40%" /><Skeleton h={120} /></div></div>;
   if (error) return <div className="container"><ErrorState title="We could not load this gift" text={error} onRetry={reload} /></div>;
   const opts = getOptions(p); const d = denom ?? firstAvailable(p); const cur = opts.find(o => o.value === d);
@@ -29,7 +30,7 @@ export default function ProductDetail() {
   return <div className="container st-pd">
     <div className="st-pd-media">
       <div className="st-pd-hero">{gallery[img] ? <img src={mediaUrl(gallery[img])} alt={p.name} /> : <GiftCardArt large name={p.name} brand={p.brandName} type={p.type} discount={p.discount} />}</div>
-      {gallery.length > 1 && <div className="st-pd-thumbs">{gallery.map((g, i) => <button key={g} className={i === img ? 'on' : ''} onClick={() => setImg(i)} aria-label={`Image ${i + 1}`}><img src={mediaUrl(g)} alt="" /></button>)}</div>}
+      {gallery.length > 1 && <div className="st-pd-thumbs">{gallery.map((g, i) => <button key={g} className={i === img ? 'on' : ''} onClick={() => setImg(i)} aria-label={`Image ${i + 1}`}><img src={mediaUrl(g)} alt={`${p.name} image ${i + 1}`} /></button>)}</div>}
     </div>
     <div className="st-pd-info">
       <nav className="st-crumb" aria-label="Breadcrumb"><Link to="/shop">Shop</Link>{p.categoryName && <><span>/</span><Link to={`/shop?category=${encodeURIComponent(p.categoryName)}`}>{p.categoryName}</Link></>}</nav>

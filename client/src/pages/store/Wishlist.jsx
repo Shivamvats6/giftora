@@ -8,7 +8,7 @@ import { ProductGrid } from '../../components/store/ProductCard';
 import { PageHead } from '../../components/store/Section';
 
 export default function Wishlist() {
-  usePageTitle('Wishlist');
+  usePageTitle('Wishlist', { noindex: true });
   const { wishIds, user } = useApp();
   const key = wishIds.join(',');
   // Public product endpoint is used for guests as well, so the same list works signed in or out.

@@ -11,7 +11,7 @@ import { PageHead } from '../../components/store/Section';
 const TONE = { new: 'info', 'in-review': 'warning', 'quote-sent': 'orange', confirmed: 'info', processing: 'info', completed: 'success', closed: 'neutral', cancelled: 'neutral' };
 
 export default function Orders() {
-  usePageTitle('Orders & Enquiries');
+  usePageTitle('Orders & Enquiries', { noindex: true });
   const { user } = useApp();
   const [tab, setTab] = useState('all');
   const { data, loading, error, reload } = useFetch(() => user ? Promise.all([api.get('/orders/my').then(r => r.data), api.get('/enquiries/my').then(r => r.data)]) : Promise.resolve([[], []]), [user?.id]);

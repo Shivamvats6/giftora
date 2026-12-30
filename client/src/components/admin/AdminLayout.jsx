@@ -48,6 +48,7 @@ function Bell_() {
 }
 
 export default function AdminLayout() {
+  useEffect(() => { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m); return () => m.remove(); }, []);
   const { user, isStaff, logout, can } = useApp();
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('adm_collapsed') === '1'; } catch { return false; } });
   const [drawer, setDrawer] = useState(false); const [searchModal, setSearchModal] = useState(false);
